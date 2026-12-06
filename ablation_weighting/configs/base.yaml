@@ -1,0 +1,23 @@
+# Data paths are absolute, or relative to the grain repository root.
+train_file: /home/xiongjie/data/msd/data/model_input/train_combined.jsonl
+val_file: /home/xiongjie/data/msd/data/model_input/valid_combined.jsonl
+test_file: /home/xiongjie/data/msd/data/model_input/test_combined.jsonl
+image_path: /home/xiongjie/data/msd/data/dataset_image
+roberta_model: /home/xiongjie/data/models/roberta-base
+vit_model: vit_base_patch32_224
+roberta_layer: 1
+freeze_backbone: true
+anchor_mode: hard
+max_length: 100
+temperature: 10.0
+selector_tau_min: 0.5
+batch_size: 128
+lr: 0.00005
+backbone_lr: 0.000001
+epochs: 15
+use_fp16: true
+seed: 42
+num_workers: 4
+# Evaluation runs in the rank process; avoids forking a large trained process.
+eval_num_workers: 0
+report_to: tensorboard
