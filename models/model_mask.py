@@ -245,7 +245,6 @@ class TextToImageAlignedAttention(nn.Module):
         self.linear_k = nn.Linear(d_model, d_model)
         self.linear_q = nn.Linear(d_model, d_model)
         self.linear_merge = nn.Linear(d_model, d_model)
-        self.dropout = nn.Dropout(dropout)
         # 选择器输入 = [Pool(query); Pool(kv); Pool(C_k)]，故维度为 3d
         self.selector = GranularitySelector(ctx_dim=3 * d_model, dropout=0.1)
 
@@ -358,7 +357,8 @@ class TextToImageAlignedAttention(nn.Module):
         alpha = self.selector(ctx, tau, training)                # [B, n_scope]
         A = torch.einsum("bl,blnm->bnm", alpha, attn_stack)      # [B, Lt, Lv]
         C = torch.bmm(A, v)                                      # [B, Lt, D]
-        C = self.dropout(self.linear_merge(C))
+        # Dropout is applied once by the block's residual branch.
+        C = self.linear_merge(C)
         return C, A, alpha
 
 
@@ -394,7 +394,6 @@ class ImageToTextAlignedAttention(nn.Module):
         self.linear_k = nn.Linear(d_model, d_model)
         self.linear_q = nn.Linear(d_model, d_model)
         self.linear_merge = nn.Linear(d_model, d_model)
-        self.dropout = nn.Dropout(dropout)
         # 选择器输入 = [Pool(query); Pool(kv); Pool(C_inter)]，故维度为 3d
         self.selector = GranularitySelector(ctx_dim=3 * d_model, dropout=0.1)
 
@@ -501,7 +500,8 @@ class ImageToTextAlignedAttention(nn.Module):
         alpha = self.selector(ctx, tau, training)                # [B, n_scope]
         A = torch.einsum("bl,blnm->bnm", alpha, attn_stack)      # [B, n_img, Lt]
         C = torch.bmm(A, v)                                      # [B, n_img, D]
-        C = self.dropout(self.linear_merge(C))
+        # Dropout is applied once by the block's residual branch.
+        C = self.linear_merge(C)
         return C, A, alpha
 
 
@@ -751,6 +751,7 @@ class GrainSarcasmModel(nn.Module):
         self.main_classifier = nn.Sequential(
             nn.LayerNorm(2 * self.repr_dim),
             nn.Linear(2 * self.repr_dim, self.repr_dim),
+            nn.GELU(),
             nn.Dropout(0.5),
             nn.Linear(self.repr_dim, num_classes),
         )

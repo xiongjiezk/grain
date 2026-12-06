@@ -1,8 +1,13 @@
 #!/bin/bash
 
+# This launcher uses Bash arrays and pipefail.
+if [ -z "${BASH_VERSION:-}" ]; then
+    exec bash "$0" "$@"
+fi
+
 set -euo pipefail
 
-# 可通过外部环境变量覆盖：CUDA_VISIBLE_DEVICES=0,1 ./run_train.sh config/config.yaml
+# 可通过外部环境变量覆盖：CUDA_VISIBLE_DEVICES=0,1 ./run_train.sh config/config_mask.yaml
 : "${CUDA_VISIBLE_DEVICES:=0,1}"
 export CUDA_VISIBLE_DEVICES
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
@@ -17,6 +22,15 @@ if [ ! -f "$config_file" ]; then
     echo "Error: config file '$config_file' does not exist"
     exit 1
 fi
+
+case "$config_file" in
+    *.yaml) ;;
+    *)
+        echo "Error: expected a YAML config, not a Python script."
+        echo "Usage: bash run_train.sh config/config_mask.yaml"
+        exit 1
+        ;;
+esac
 
 mkdir -p logs
 

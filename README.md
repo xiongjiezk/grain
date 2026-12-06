@@ -21,4 +21,3 @@ bash run_train.sh config/config_mask.yaml
 ```bash
 python main_mask.py config/config_mask.yaml
 ```
-
